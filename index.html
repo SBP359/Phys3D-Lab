@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phys3D Lab — Class 11, 12 &amp; JEE Interactive 3D Physics</title>
+  <meta name="description" content="Interactive 3D Physics Simulator & Concept Atlas for Class 11, Class 12, and JEE Main/Advanced: 165+ real-time WebGL physics simulations with live parameter sliders, vectors, KaTeX equations, and exam notes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle index sidebar" title="Toggle Index">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="#home" id="brand-link" class="brand">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2.5"></circle>
+          <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(35 12 12)"></ellipse>
+          <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-35 12 12)"></ellipse>
+        </svg>
+        <span class="brand-name">Phys3D Lab</span>
+        <span class="brand-sub">XI &middot; XII &middot; JEE</span>
+      </a>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search-input" type="search" placeholder="Search sims: Projectile, SHM, Cyclotron, YDSE, RLC, Prism, Bohr... (/)" autocomplete="off" />
+      <button id="search-clear" class="search-clear hidden" aria-label="Clear search">&times;</button>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="pill-group desktop-only" id="quick-branch-pills" role="tablist" aria-label="Physics Branch Filter">
+        <button class="pill active" data-branch="ALL">All</button>
+        <button class="pill" data-branch="MECH">Mech</button>
+        <button class="pill" data-branch="WAVE">Waves/Thermo</button>
+        <button class="pill" data-branch="EM">EM</button>
+        <button class="pill" data-branch="OPT">Optics</button>
+        <button class="pill" data-branch="MOD">Modern</button>
+      </div>
+      <button id="const-open-btn" class="icon-btn" title="JEE Physics Constants & Dimensions Sheet">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="desktop-only">Constants</span>
+      </button>
+      <button id="bookmark-filter-btn" class="icon-btn" title="Show Bookmarked Sims" aria-label="Show bookmarked items">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span id="bookmark-count" class="badge-mini">0</span>
+      </button>
+      <button id="theme-toggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Physics Simulation Index">
+      <div class="sidebar-controls">
+        <div class="filter-row">
+          <div class="segmented" id="class-filter" role="group" aria-label="Class Filter">
+            <button class="seg-btn active" data-class="ALL">All</button>
+            <button class="seg-btn" data-class="11">Class 11</button>
+            <button class="seg-btn" data-class="12">Class 12</button>
+          </div>
+        </div>
+        <div class="filter-row two-col">
+          <select id="branch-select-mobile" class="mobile-only" aria-label="Filter by branch">
+            <option value="ALL">All Branches</option>
+            <option value="MECH">Mechanics</option>
+            <option value="WAVE">Waves &amp; Thermo</option>
+            <option value="EM">Electromagnetism</option>
+            <option value="OPT">Optics</option>
+            <option value="MOD">Modern &amp; Semi</option>
+          </select>
+          <select id="chapter-filter" aria-label="Filter by chapter">
+            <option value="ALL">All Chapters</option>
+          </select>
+        </div>
+        <div class="index-meta">
+          <span id="result-count">Loading lab...</span>
+          <button id="reset-filters-btn" class="text-btn hidden">Reset</button>
+        </div>
+      </div>
+      <nav id="concept-list" class="concept-list" aria-label="Simulations"></nav>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <main class="workspace">
+      <section class="stage-section">
+        <div id="viewport-wrap" class="viewport-wrap">
+          <div id="three-container" class="three-container"></div>
+          <div id="labels-layer" class="labels-layer"></div>
+
+          <div class="hud-top-left">
+            <div class="hud-tags" id="hud-tags"></div>
+            <h1 id="concept-title" class="hud-title">Select a simulation</h1>
+            <div id="concept-formula" class="hud-formula"></div>
+          </div>
+
+          <div class="hud-top-right">
+            <button id="btn-bookmark" class="hud-btn" title="Bookmark simulation">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button id="btn-play" class="hud-btn active" title="Play / Pause Physics">Pause</button>
+            <button id="btn-speed" class="hud-btn" title="Simulation Time Scale">1&times;</button>
+            <button id="btn-vectors" class="hud-btn active" title="Toggle Force / Velocity / Field Vectors">Vectors</button>
+            <button id="btn-trails" class="hud-btn active" title="Toggle Motion Trails">Trails</button>
+            <button id="btn-autorotate" class="hud-btn" title="Toggle Camera Orbit">Orbit</button>
+            <button id="btn-reset-sim" class="hud-btn" title="Reset Simulation & Parameters">Reset</button>
+          </div>
+
+          <!-- Live Physics Telemetry Strip -->
+          <div id="telemetry-bar" class="telemetry-bar"></div>
+
+          <div class="viewport-hint">Drag to orbit &middot; Scroll to zoom &middot; Right-drag to pan</div>
+        </div>
+
+        <!-- Interactive Parameter Lab Panel (Real-Time Sliders!) -->
+        <div id="controls-panel" class="controls-panel">
+          <div class="controls-header">
+            <span class="controls-title">Interactive Lab Controls</span>
+            <button id="btn-reset-params" class="text-btn">Reset Defaults</button>
+          </div>
+          <div id="sliders-grid" class="sliders-grid"></div>
+        </div>
+      </section>
+
+      <section class="inspector" id="inspector">
+        <div class="stats-strip" id="stats-strip"></div>
+
+        <div class="inspector-grid">
+          <article class="card">
+            <h2 class="card-heading">Physics Concept &amp; Governing Equations</h2>
+            <p id="concept-summary" class="prose"></p>
+            <div id="equation-block" class="reaction-block hidden">
+              <div class="rxn-eq" id="rxn-eq"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2 class="card-heading">JEE &amp; Board Exam Traps</h2>
+            <ul id="exam-notes" class="notes-list"></ul>
+            <div id="tags-block" class="tags-row"></div>
+            <div id="related-block" class="related-block hidden">
+              <h3 class="sub-heading">Related Simulations</h3>
+              <div id="related-chips" class="related-chips"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="nav-footer-row">
+          <button id="prev-concept-btn" class="nav-jump-btn">&larr; Previous</button>
+          <span id="position-indicator" class="position-indicator"></span>
+          <button id="next-concept-btn" class="nav-jump-btn">Next &rarr;</button>
+        </div>
+
+        <footer class="site-footer">
+          <div class="footer-left">
+            <span class="made-by-wrap">Made by <a href="https://github.com/SBP359" target="_blank" rel="noopener noreferrer" class="sbp-logo-link" title="sbp359 on GitHub"><img src="assets/sbp359-logo-light.png" alt="SBP359" class="sbp-logo logo-for-light" /><img src="assets/sbp359-logo.png" alt="SBP359" class="sbp-logo logo-for-dark" /></a></span>
+            <span class="sep">&middot;</span>
+            <span>Class 11, 12 &amp; JEE 3D Physics Lab</span>
+          </div>
+          <div class="footer-links">
+            <a href="https://github.com/SBP359" target="_blank" rel="noopener noreferrer">GitHub: SBP359</a>
+            <span class="sep">&middot;</span>
+            <a href="https://ko-fi.com/sbp359" target="_blank" rel="noopener noreferrer">Ko-fi: sbp359</a>
+            <span class="kofi-widget-slot" id="kofi-widget-slot">
+              <script type="text/javascript" src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
+              <script type="text/javascript">
+                if (typeof kofiwidget2 !== 'undefined') {
+                  kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'A0S22AIZ7L');
+                  kofiwidget2.draw();
+                }
+              </script>
+            </span>
+            <button id="footer-gpay-btn" class="gpay-pill-btn" title="Support via UPI">
+              <img src="assets/gpay-icon.png" alt="GPay" class="gpay-btn-icon" />
+              <span>Support via UPI</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- JEE Physics Constants & Dimensions Modal -->
+  <div id="const-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="const-title">
+    <div class="modal-box modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 id="const-title" class="modal-title">JEE Physics Constants &amp; Dimensional Formulas</h2>
+          <p class="modal-sub">Quick reference sheet for fundamental constants, SI units, and high-yield dimensional formulas.</p>
+        </div>
+        <button id="const-close" class="icon-btn" aria-label="Close Constants">&times;</button>
+      </div>
+      <div id="const-grid" class="const-grid"></div>
+    </div>
+  </div>
+
+  <!-- Support Popup (triggered every 20 simulations explored) -->
+  <div id="kofi-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="kofi-modal-title">
+    <div class="modal-box modal-sm">
+      <div class="kofi-popup-head">
+        <span class="kofi-milestone-pill" id="kofi-milestone-pill">20 Simulations Explored</span>
+        <button id="kofi-close" class="icon-btn" aria-label="Close popup">&times;</button>
+      </div>
+      <h2 id="kofi-modal-title" class="kofi-popup-title">Finding Phys3D Lab useful?</h2>
+      <p class="kofi-popup-text">Phys3D Lab is free and built by <strong>sbp359</strong> for Class 11, 12 &amp; JEE students. If these interactive 3D simulations are helping your prep, consider supporting the project.</p>
+      <div class="kofi-popup-actions">
+        <a href="https://ko-fi.com/A0S22AIZ7L" target="_blank" rel="noopener noreferrer" class="kofi-cta-btn">Support me on Ko-fi</a>
+        <button id="popup-gpay-toggle" class="gpay-pill-btn gpay-cta-full">
+          <img src="assets/gpay-icon.png" alt="GPay" class="gpay-btn-icon" />
+          <span>Support via UPI</span>
+        </button>
+      </div>
+      <div id="popup-upi-qr-box" class="upi-qr-box hidden">
+        <img src="assets/upi-qr.png" alt="UPI QR Code" class="upi-qr-img" />
+        <div class="upi-id-row">
+          <span class="upi-id-text">sivasachin022@oksbi</span>
+          <button type="button" class="upi-copy-btn" data-copy-upi="sivasachin022@oksbi">Copy UPI ID</button>
+        </div>
+      </div>
+      <div class="kofi-dismiss-row">
+        <button id="kofi-later" class="text-btn">Continue Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone UPI QR Modal (opens only when Support via UPI is clicked) -->
+  <div id="upi-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="upi-modal-title">
+    <div class="modal-box modal-sm">
+      <div class="kofi-popup-head">
+        <span class="kofi-milestone-pill">Support via UPI</span>
+        <button id="upi-close" class="icon-btn" aria-label="Close UPI modal">&times;</button>
+      </div>
+      <h2 id="upi-modal-title" class="kofi-popup-title">Scan QR or Copy UPI ID</h2>
+      <p class="kofi-popup-text">Scan with Google Pay, PhonePe, Paytm, or any UPI app to support <strong>sbp359</strong>.</p>
+      <div class="upi-qr-box">
+        <img src="assets/upi-qr.png" alt="UPI QR Code" class="upi-qr-img" />
+        <div class="upi-id-row">
+          <span class="upi-id-text">sivasachin022@oksbi</span>
+          <button type="button" class="upi-copy-btn" data-copy-upi="sivasachin022@oksbi">Copy UPI ID</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="phys_engine3d.js"></script>
+  <script src="data/constants.js"></script>
+  <script src="data/c11_mech.js"></script>
+  <script src="data/c11_waves_thermo.js"></script>
+  <script src="data/c12_em.js"></script>
+  <script src="data/c12_optics_mod.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

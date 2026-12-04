@@ -1,0 +1,27 @@
+/* JEE Physics Fundamental Constants & Dimensional Formulas */
+window.PHYSICS_CONSTANTS = [
+  { name: 'Speed of Light (c)', val: '2.998 × 10⁸ m s⁻¹', dim: '[L T⁻¹]' },
+  { name: 'Gravitational Constant (G)', val: '6.674 × 10⁻¹¹ N m² kg⁻²', dim: '[M⁻¹ L³ T⁻²]' },
+  { name: 'Planck Constant (h)', val: '6.626 × 10⁻³⁴ J s', dim: '[M L² T⁻¹]' },
+  { name: 'hc (Energy × Wavelength)', val: '1240 eV·nm', dim: '[M L³ T⁻²]' },
+  { name: 'Elementary Charge (e)', val: '1.602 × 10⁻¹⁹ C', dim: '[A T]' },
+  { name: 'Electron Mass (mₑ)', val: '9.109 × 10⁻³¹ kg (0.511 MeV/c²)', dim: '[M]' },
+  { name: 'Proton Mass (mₚ)', val: '1.673 × 10⁻²⁷ kg', dim: '[M]' },
+  { name: 'Permittivity of Free Space (ε₀)', val: '8.854 × 10⁻¹² F m⁻¹', dim: '[M⁻¹ L⁻³ T⁴ A²]' },
+  { name: 'Coulomb Constant (1/4πε₀)', val: '8.988 × 10⁹ N m² C⁻²', dim: '[M L³ T⁻⁴ A⁻²]' },
+  { name: 'Permeability of Free Space (μ₀)', val: '4π × 10⁻⁷ T m A⁻¹', dim: '[M L T⁻² A⁻²]' },
+  { name: 'Universal Gas Constant (R)', val: '8.314 J mol⁻¹ K⁻¹', dim: '[M L² T⁻² mol⁻¹ K⁻¹]' },
+  { name: 'Boltzmann Constant (kB)', val: '1.381 × 10⁻²³ J K⁻¹', dim: '[M L² T⁻² K⁻¹]' },
+  { name: 'Stefan–Boltzmann Constant (σ)', val: '5.670 × 10⁻⁸ W m⁻² K⁻⁴', dim: '[M T⁻³ K⁻⁴]' },
+  { name: 'Wien Displacement Constant (b)', val: '2.898 × 10⁻³ m K', dim: '[L K]' },
+  { name: 'Rydberg Constant (R∞)', val: '1.097 × 10⁷ m⁻¹', dim: '[L⁻¹]' },
+  { name: 'Bohr Radius (a₀)', val: '0.529 Å = 5.29 × 10⁻¹¹ m', dim: '[L]' },
+  { name: 'Coefficient of Viscosity (η)', val: 'Pa·s (1 Poise = 0.1 Pa·s)', dim: '[M L⁻¹ T⁻¹]' },
+  { name: 'Surface Tension (S)', val: 'N m⁻¹ = J m⁻²', dim: '[M T⁻²]' },
+  { name: 'Magnetic Flux (ΦB)', val: 'Weber (Wb = T m²)', dim: '[M L² T⁻² A⁻¹]' },
+  { name: 'Self Inductance (L)', val: 'Henry (H = Wb A⁻¹)', dim: '[M L² T⁻² A⁻²]' },
+  { name: 'Capacitance (C)', val: 'Farad (F = C V⁻¹)', dim: '[M⁻¹ L⁻² T⁴ A²]' },
+  { name: 'Resistance (R)', val: 'Ohm (Ω = V A⁻¹)', dim: '[M L² T⁻³ A⁻²]' },
+  { name: 'Time Constants (RC, L/R, √LC)', val: 'Seconds (s)', dim: '[T]' },
+  { name: '1 Atomic Mass Unit (1 u)', val: '1.6605 × 10⁻²⁷ kg = 931.5 MeV/c²', dim: '[M]' }
+];
