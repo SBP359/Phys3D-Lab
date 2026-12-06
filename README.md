@@ -9,9 +9,5 @@ An interactive, real-time 3D WebGL Physics Simulator & Concept Lab built for **C
 - **Live Interactive Sliders & Real-Time Telemetry**: Adjust mass, angle, velocity, gravity, friction, spring constant, charge, magnetic field, frequency, wavelength (with real RGB beam color), focal length, and bias voltage to watch the 3D physics and live readouts respond instantaneously.
 - **KaTeX LaTeX Equations**, **JEE Physics Constants & Dimensions Sheet**, **Instant Search (`/`)**, **Bookmarks**, and **Light/Dark Theme**.
 
-## Running Locally or Hosting on GitHub Pages
-1. **Local**: Unzip and open `index.html` in any modern browser.
-2. **GitHub Pages**: Push the folder to a repository and enable Pages.
-
 ---
 Made by **sbp359** · [GitHub: SBP359](https://github.com/SBP359) · [Ko-fi: sbp359](https://ko-fi.com/sbp359)
