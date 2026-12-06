@@ -3,88 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phys3D Lab — Class 11, 12 &amp; JEE Interactive 3D Physics</title>
-  <meta name="description" content="Interactive 3D Physics Simulator & Concept Atlas for Class 11, Class 12, and JEE Main/Advanced: 165+ real-time WebGL physics simulations with live parameter sliders, vectors, KaTeX equations, and exam notes." />
+  <title>Phys3D Lab — Interactive 3D Physics Workbench (Class 11, 12 &amp; JEE)</title>
+  <meta name="description" content="Real-time 3D WebGL Physics Workbench for Class 11, Class 12 & JEE with live LaTeX equations, 3D in-scene ball telemetry callouts, interactive sliders, and exam notes." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle index sidebar" title="Toggle Index">
+      <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle simulations catalog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <a href="#home" id="brand-link" class="brand">
-        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="2.5"></circle>
-          <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(35 12 12)"></ellipse>
-          <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-35 12 12)"></ellipse>
-        </svg>
+        <span class="brand-icon-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="2.5"></circle>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(35 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-35 12 12)"></ellipse>
+          </svg>
+        </span>
         <span class="brand-name">Phys3D Lab</span>
-        <span class="brand-sub">XI &middot; XII &middot; JEE</span>
+        <span class="brand-tag">XI &middot; XII &middot; JEE</span>
       </a>
     </div>
 
     <div class="search-wrap">
       <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="search-input" type="search" placeholder="Search sims: Projectile, SHM, Cyclotron, YDSE, RLC, Prism, Bohr... (/)" autocomplete="off" />
+      <input id="search-input" type="search" placeholder="Search simulations: Projectile, Incline, Cyclotron, YDSE, RLC, Lens, Bohr..." autocomplete="off" />
+      <kbd class="kbd-hint">/</kbd>
       <button id="search-clear" class="search-clear hidden" aria-label="Clear search">&times;</button>
     </div>
 
     <div class="topbar-actions">
-      <div class="pill-group desktop-only" id="quick-branch-pills" role="tablist" aria-label="Physics Branch Filter">
-        <button class="pill active" data-branch="ALL">All</button>
-        <button class="pill" data-branch="MECH">Mech</button>
-        <button class="pill" data-branch="WAVE">Waves/Thermo</button>
-        <button class="pill" data-branch="EM">EM</button>
-        <button class="pill" data-branch="OPT">Optics</button>
-        <button class="pill" data-branch="MOD">Modern</button>
-      </div>
-      <button id="const-open-btn" class="icon-btn" title="JEE Physics Constants & Dimensions Sheet">
+      <button id="const-open-btn" class="icon-btn" title="JEE Physics Constants & Dimensions">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span class="desktop-only">Constants</span>
       </button>
-      <button id="bookmark-filter-btn" class="icon-btn" title="Show Bookmarked Sims" aria-label="Show bookmarked items">
+      <button id="bookmark-filter-btn" class="icon-btn" title="Saved Simulations">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
         <span id="bookmark-count" class="badge-mini">0</span>
       </button>
-      <button id="theme-toggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+      <button id="theme-toggle" class="icon-btn" title="Switch Dark / Light Theme" aria-label="Toggle theme">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
       </button>
     </div>
   </header>
 
   <div class="app-shell">
+    <!-- Left Catalog Rail -->
     <aside id="sidebar" class="sidebar" aria-label="Physics Simulation Index">
       <div class="sidebar-controls">
-        <div class="filter-row">
-          <div class="segmented" id="class-filter" role="group" aria-label="Class Filter">
-            <button class="seg-btn active" data-class="ALL">All</button>
-            <button class="seg-btn" data-class="11">Class 11</button>
-            <button class="seg-btn" data-class="12">Class 12</button>
-          </div>
+        <div class="segmented" id="class-filter" role="group" aria-label="Class">
+          <button class="seg-btn active" data-class="ALL">All</button>
+          <button class="seg-btn" data-class="11">Class 11</button>
+          <button class="seg-btn" data-class="12">Class 12</button>
         </div>
-        <div class="filter-row two-col">
-          <select id="branch-select-mobile" class="mobile-only" aria-label="Filter by branch">
-            <option value="ALL">All Branches</option>
-            <option value="MECH">Mechanics</option>
-            <option value="WAVE">Waves &amp; Thermo</option>
-            <option value="EM">Electromagnetism</option>
-            <option value="OPT">Optics</option>
-            <option value="MOD">Modern &amp; Semi</option>
-          </select>
-          <select id="chapter-filter" aria-label="Filter by chapter">
-            <option value="ALL">All Chapters</option>
-          </select>
+
+        <div class="branch-pills" id="branch-filter" role="group" aria-label="Branch">
+          <button class="b-pill active" data-branch="ALL">All</button>
+          <button class="b-pill" data-branch="MECH">Mech</button>
+          <button class="b-pill" data-branch="WAVE">Waves</button>
+          <button class="b-pill" data-branch="EM">EM</button>
+          <button class="b-pill" data-branch="OPT">Optics</button>
+          <button class="b-pill" data-branch="MOD">Modern</button>
         </div>
+
+        <select id="chapter-filter" aria-label="Filter by chapter">
+          <option value="ALL">All Chapters</option>
+        </select>
+
         <div class="index-meta">
-          <span id="result-count">Loading lab...</span>
+          <span id="result-count">Loading...</span>
           <button id="reset-filters-btn" class="text-btn hidden">Reset</button>
         </div>
       </div>
@@ -93,62 +87,89 @@
 
     <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
+    <!-- Main Workbench -->
     <main class="workspace">
-      <section class="stage-section">
-        <div id="viewport-wrap" class="viewport-wrap">
+      <div class="sim-header">
+        <div class="sim-header-main">
+          <div class="hud-tags" id="hud-tags"></div>
+          <h1 id="concept-title" class="sim-title">Select a simulation</h1>
+        </div>
+        <div class="sim-header-right">
+          <div id="concept-formula" class="sim-formula-pill"></div>
+          <button id="btn-bookmark" class="icon-btn" title="Bookmark simulation" aria-label="Bookmark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Split 3D Studio Stage + Right Live Controls & LaTeX Solver -->
+      <section class="workbench-grid">
+        <div class="viewport-wrap">
           <div id="three-container" class="three-container"></div>
           <div id="labels-layer" class="labels-layer"></div>
 
-          <div class="hud-top-left">
-            <div class="hud-tags" id="hud-tags"></div>
-            <h1 id="concept-title" class="hud-title">Select a simulation</h1>
-            <div id="concept-formula" class="hud-formula"></div>
+          <!-- 3D-Tracked Floating Live Calculation Callout attached near the moving object -->
+          <div id="ball-callout" class="ball-callout hidden"></div>
+
+          <!-- Clean Bottom Floating Playback Dock -->
+          <div class="stage-dock">
+            <button id="btn-play" class="dock-btn primary" title="Play / Pause">Pause</button>
+            <button id="btn-speed" class="dock-btn" title="Time Scale">1&times;</button>
+            <span class="dock-sep"></span>
+            <button id="btn-ball-calc" class="dock-btn active" title="Show Live Calculation Callout near the Moving Object">Live Tag</button>
+            <button id="btn-vectors" class="dock-btn active" title="Toggle Force &amp; Velocity Vectors">Vectors</button>
+            <button id="btn-trails" class="dock-btn active" title="Toggle Motion Trails">Trails</button>
+            <button id="btn-autorotate" class="dock-btn" title="Toggle Camera Orbit">Orbit</button>
+            <span class="dock-sep"></span>
+            <button id="btn-reset-sim" class="dock-btn" title="Restart Simulation &amp; Camera">Reset</button>
           </div>
 
-          <div class="hud-top-right">
-            <button id="btn-bookmark" class="hud-btn" title="Bookmark simulation">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            </button>
-            <button id="btn-play" class="hud-btn active" title="Play / Pause Physics">Pause</button>
-            <button id="btn-speed" class="hud-btn" title="Simulation Time Scale">1&times;</button>
-            <button id="btn-vectors" class="hud-btn active" title="Toggle Force / Velocity / Field Vectors">Vectors</button>
-            <button id="btn-trails" class="hud-btn active" title="Toggle Motion Trails">Trails</button>
-            <button id="btn-autorotate" class="hud-btn" title="Toggle Camera Orbit">Orbit</button>
-            <button id="btn-reset-sim" class="hud-btn" title="Reset Simulation & Parameters">Reset</button>
-          </div>
-
-          <!-- Live Physics Telemetry Strip -->
-          <div id="telemetry-bar" class="telemetry-bar"></div>
-
-          <div class="viewport-hint">Drag to orbit &middot; Scroll to zoom &middot; Right-drag to pan</div>
+          <div class="viewport-hint">Drag to orbit &middot; Scroll to zoom</div>
         </div>
 
-        <!-- Interactive Parameter Lab Panel (Real-Time Sliders!) -->
-        <div id="controls-panel" class="controls-panel">
-          <div class="controls-header">
-            <span class="controls-title">Interactive Lab Controls</span>
-            <button id="btn-reset-params" class="text-btn">Reset Defaults</button>
+        <!-- Right Docked Studio Lab Panel -->
+        <aside class="lab-panel">
+          <div class="lab-section">
+            <div class="lab-section-head">
+              <span class="lab-kicker">Live Output Telemetry</span>
+              <span class="live-dot-wrap"><span class="live-dot"></span>Live</span>
+            </div>
+            <div id="telemetry-grid" class="telemetry-grid"></div>
           </div>
-          <div id="sliders-grid" class="sliders-grid"></div>
-        </div>
+
+          <div class="lab-section">
+            <div class="lab-section-head">
+              <span class="lab-kicker">Interactive Controls</span>
+              <button id="btn-reset-params" class="text-btn">Reset Defaults</button>
+            </div>
+            <div id="sliders-grid" class="sliders-stack"></div>
+          </div>
+
+          <div class="lab-section">
+            <div class="lab-section-head">
+              <span class="lab-kicker">Live LaTeX Calculation</span>
+            </div>
+            <div id="live-calc-box" class="live-calc-box"></div>
+          </div>
+        </aside>
       </section>
 
+      <!-- Editorial Reference Cards -->
       <section class="inspector" id="inspector">
         <div class="stats-strip" id="stats-strip"></div>
 
         <div class="inspector-grid">
           <article class="card">
-            <h2 class="card-heading">Physics Concept &amp; Governing Equations</h2>
+            <h2 class="card-heading">Concept &amp; Governing Physics</h2>
             <p id="concept-summary" class="prose"></p>
-            <div id="equation-block" class="reaction-block hidden">
-              <div class="rxn-eq" id="rxn-eq"></div>
+            <div id="equation-block" class="eq-callout hidden">
+              <div class="eq-callout-inner" id="rxn-eq"></div>
             </div>
           </article>
 
           <article class="card">
             <h2 class="card-heading">JEE &amp; Board Exam Traps</h2>
             <ul id="exam-notes" class="notes-list"></ul>
-            <div id="tags-block" class="tags-row"></div>
             <div id="related-block" class="related-block hidden">
               <h3 class="sub-heading">Related Simulations</h3>
               <div id="related-chips" class="related-chips"></div>
@@ -166,7 +187,7 @@
           <div class="footer-left">
             <span class="made-by-wrap">Made by <a href="https://github.com/SBP359" target="_blank" rel="noopener noreferrer" class="sbp-logo-link" title="sbp359 on GitHub"><img src="assets/sbp359-logo-light.png" alt="SBP359" class="sbp-logo logo-for-light" /><img src="assets/sbp359-logo.png" alt="SBP359" class="sbp-logo logo-for-dark" /></a></span>
             <span class="sep">&middot;</span>
-            <span>Class 11, 12 &amp; JEE 3D Physics Lab</span>
+            <span>Class 11, 12 &amp; JEE 3D Physics Workbench</span>
           </div>
           <div class="footer-links">
             <a href="https://github.com/SBP359" target="_blank" rel="noopener noreferrer">GitHub: SBP359</a>
@@ -197,7 +218,7 @@
       <div class="modal-header">
         <div>
           <h2 id="const-title" class="modal-title">JEE Physics Constants &amp; Dimensional Formulas</h2>
-          <p class="modal-sub">Quick reference sheet for fundamental constants, SI units, and high-yield dimensional formulas.</p>
+          <p class="modal-sub">Fundamental physical constants, SI units, and dimensional formulas.</p>
         </div>
         <button id="const-close" class="icon-btn" aria-label="Close Constants">&times;</button>
       </div>
@@ -213,7 +234,7 @@
         <button id="kofi-close" class="icon-btn" aria-label="Close popup">&times;</button>
       </div>
       <h2 id="kofi-modal-title" class="kofi-popup-title">Finding Phys3D Lab useful?</h2>
-      <p class="kofi-popup-text">Phys3D Lab is free and built by <strong>sbp359</strong> for Class 11, 12 &amp; JEE students. If these interactive 3D simulations are helping your prep, consider supporting the project.</p>
+      <p class="kofi-popup-text">Phys3D Lab is free and built by <strong>sbp359</strong> for Class 11, 12 &amp; JEE students. If these interactive simulations are helping your prep, consider supporting the project.</p>
       <div class="kofi-popup-actions">
         <a href="https://ko-fi.com/A0S22AIZ7L" target="_blank" rel="noopener noreferrer" class="kofi-cta-btn">Support me on Ko-fi</a>
         <button id="popup-gpay-toggle" class="gpay-pill-btn gpay-cta-full">
@@ -234,7 +255,7 @@
     </div>
   </div>
 
-  <!-- Standalone UPI QR Modal (opens only when Support via UPI is clicked) -->
+  <!-- Standalone UPI QR Modal -->
   <div id="upi-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="upi-modal-title">
     <div class="modal-box modal-sm">
       <div class="kofi-popup-head">

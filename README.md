@@ -1,5 +1,7 @@
 # Phys3D Lab — Class 11, 12 & JEE Interactive 3D Physics
 
+[Phys3D Lab — Class 11, 12 & JEE Interactive 3D Physics](https://sbp359.github.io/Phys3D-Lab/)
+ 
 An interactive, real-time 3D WebGL Physics Simulator & Concept Lab built for **Class 11, Class 12, and JEE Main/Advanced** students.
 
 ## Highlights

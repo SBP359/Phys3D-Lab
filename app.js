@@ -1,4 +1,4 @@
-/* Phys3D Lab — Search Index, Real-Time Parameter Sliders, Telemetry, KaTeX, Constants Sheet, Ko-fi & Support via UPI */
+/* Phys3D Lab v2 — Studio Workbench Controller with Instant Live Calculations, Telemetry Cards, KaTeX & UPI/Ko-fi */
 (function () {
   'use strict';
 
@@ -32,7 +32,6 @@
     menuToggle: document.getElementById('menu-toggle'),
     searchInput: document.getElementById('search-input'),
     searchClear: document.getElementById('search-clear'),
-    branchMobile: document.getElementById('branch-select-mobile'),
     chapterFilter: document.getElementById('chapter-filter'),
     resultCount: document.getElementById('result-count'),
     resetFiltersBtn: document.getElementById('reset-filters-btn'),
@@ -52,7 +51,8 @@
     btnTrails: document.getElementById('btn-trails'),
     btnAutorotate: document.getElementById('btn-autorotate'),
     btnResetSim: document.getElementById('btn-reset-sim'),
-    telemetryBar: document.getElementById('telemetry-bar'),
+    telemetryGrid: document.getElementById('telemetry-grid'),
+    liveCalcBox: document.getElementById('live-calc-box'),
     slidersGrid: document.getElementById('sliders-grid'),
     btnResetParams: document.getElementById('btn-reset-params'),
     inspector: document.getElementById('inspector'),
@@ -61,7 +61,6 @@
     equationBlock: document.getElementById('equation-block'),
     rxnEq: document.getElementById('rxn-eq'),
     examNotes: document.getElementById('exam-notes'),
-    tagsBlock: document.getElementById('tags-block'),
     relatedBlock: document.getElementById('related-block'),
     relatedChips: document.getElementById('related-chips'),
     prevBtn: document.getElementById('prev-concept-btn'),
@@ -82,63 +81,117 @@
     upiClose: document.getElementById('upi-close')
   };
 
-  let lastTeleKey = '';
-  const engine = new window.Phys3DEngine(els.threeContainer, els.labelsLayer, (chips) => {
-    const key = chips.map((c) => c[1]).join('|');
-    if (key === lastTeleKey) return;
-    lastTeleKey = key;
-    els.telemetryBar.innerHTML = chips.map(([k, v]) => `<div class="tele-chip"><span>${k}:</span>${v}</div>`).join('');
-  });
-  engine.darkMode = document.documentElement.getAttribute('data-theme') === 'dark';
-
   function cleanTexToUnicode(str) {
     if (!str) return '';
     return str
       .replace(/\$\$/g, '').replace(/\$/g, '')
-      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
-      .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
-      .replace(/\\vec\{([^}]+)\}/g, '$1⃗')
       .replace(/\\text\{([^}]+)\}/g, '$1')
-      .replace(/\\left|\\right|\\;|\\,|\\quad|\\!/g, ' ')
+      .replace(/\\theta/g, 'θ').replace(/\\alpha/g, 'α').replace(/\\mu/g, 'μ')
+      .replace(/\\delta/g, 'δ').replace(/\\lambda/g, 'λ').replace(/\\omega/g, 'ω')
+      .replace(/\\phi/g, 'φ').replace(/\\pi/g, 'π').replace(/\^\\circ/g, '°').replace(/\\circ/g, '°')
+      .replace(/\\gg/g, '≫').replace(/\\ll/g, '≪').replace(/\\le/g, '≤').replace(/\\ge/g, '≥')
+      .replace(/\\implies/g, '⇒').replace(/\\vec\{([^}]+)\}/g, '$1')
+      .replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  // Balanced-brace LaTeX to stacked HTML fraction/sqrt fallback (used ONLY if KaTeX CDN is offline)
+  function texToStackedHTML(tex) {
+    let s = tex;
+    const readGroup = (str, start) => {
+      if (str[start] !== '{') return [str[start] || '', start + 1];
+      let d = 0, i = start;
+      for (; i < str.length; i++) {
+        if (str[i] === '{') d++;
+        else if (str[i] === '}') { d--; if (d === 0) return [str.slice(start + 1, i), i + 1]; }
+      }
+      return [str.slice(start + 1), str.length];
+    };
+    const expandCmd = (str, cmd, fn) => {
+      let out = '', i = 0;
+      while (i < str.length) {
+        const idx = str.indexOf(cmd, i);
+        if (idx === -1) { out += str.slice(i); break; }
+        out += str.slice(i, idx);
+        let p = idx + cmd.length;
+        while (str[p] === ' ') p++;
+        if (cmd === '\\frac') {
+          const [num, p1] = readGroup(str, p);
+          const [den, p2] = readGroup(str, p1);
+          out += fn(texToStackedHTML(num), texToStackedHTML(den));
+          i = p2;
+        } else {
+          const [arg, p1] = readGroup(str, p);
+          out += fn(texToStackedHTML(arg));
+          i = p1;
+        }
+      }
+      return out;
+    };
+    s = expandCmd(s, '\\frac', (n, d) => `<span class="mfrac"><span class="mnum">${n}</span><span class="mden">${d}</span></span>`);
+    s = expandCmd(s, '\\sqrt', (a) => `<span class="msqrt">√<span class="msqrt-rad">${a}</span></span>`);
+    s = expandCmd(s, '\\text', (a) => `<span class="mrm">${a}</span>`);
+    s = expandCmd(s, '\\vec', (a) => `${a}&#8407;`);
+    s = s
+      .replace(/\\left\(/g, '(').replace(/\\right\)/g, ')').replace(/\\left|\\right/g, '')
+      .replace(/\\;|\\,|\\quad|\\!/g, ' ')
       .replace(/\\theta/g, 'θ').replace(/\\alpha/g, 'α').replace(/\\beta/g, 'β')
       .replace(/\\gamma/g, 'γ').replace(/\\delta/g, 'δ').replace(/\\Delta/g, 'Δ')
       .replace(/\\lambda/g, 'λ').replace(/\\mu/g, 'μ').replace(/\\omega/g, 'ω')
       .replace(/\\Omega/g, 'Ω').replace(/\\phi/g, 'φ').replace(/\\Phi/g, 'Φ')
       .replace(/\\pi/g, 'π').replace(/\\sigma/g, 'σ').replace(/\\tau/g, 'τ')
       .replace(/\\varepsilon/g, 'ε').replace(/\\eta/g, 'η').replace(/\\rho/g, 'ρ')
-      .replace(/\\infty/g, '∞').replace(/\\circ/g, '°').replace(/\\times/g, '×')
-      .replace(/\\cdot/g, '·').replace(/\\pm/g, '±').replace(/\\mp/g, '∓')
+      .replace(/\\infty/g, '∞').replace(/\^\\circ/g, '°').replace(/\\circ/g, '°')
+      .replace(/\\times/g, '×').replace(/\\cdot/g, '·').replace(/\\pm/g, '±').replace(/\\mp/g, '∓')
       .replace(/\\propto/g, '∝').replace(/\\approx/g, '≈').replace(/\\ne/g, '≠')
       .replace(/\\le/g, '≤').replace(/\\ge/g, '≥').replace(/\\ll/g, '≪').replace(/\\gg/g, '≫')
       .replace(/\\implies/g, '⇒').replace(/\\to/g, '→').replace(/\\perp/g, '⊥')
       .replace(/\\parallel/g, '∥').replace(/\\uparrow/g, '↑').replace(/\\downarrow/g, '↓')
-      .replace(/\\oint/g, '∮').replace(/\\partial/g, '∂').replace(/\\sin/g, 'sin')
-      .replace(/\\cos/g, 'cos').replace(/\\tan/g, 'tan').replace(/\\cot/g, 'cot')
-      .replace(/\\ln/g, 'ln').replace(/\\log/g, 'log')
-      .replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^\circ/g, '°')
-      .replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+      .replace(/\\oint/g, '∮').replace(/\\partial/g, '∂')
+      .replace(/\\(sin|cos|tan|cot|ln|log|max|min)/g, '<span class="mrm">$1</span>')
+      .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>').replace(/\^([0-9a-zA-Z'\-])/g, '<sup>$1</sup>')
+      .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>').replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>')
+      .replace(/[{}]/g, '');
+    return `<span class="math-expr">${s}</span>`;
   }
 
-  function renderLatex(targetEl) {
-    if (!targetEl) return;
-    if (typeof window.renderMathInElement === 'function') {
-      try {
-        window.renderMathInElement(targetEl, {
-          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
-          throwOnError: false
-        });
-        return;
-      } catch (_) {}
-    }
-    // Fallback when KaTeX CDN is offline: clean readable Unicode math
-    const walk = document.createTreeWalker(targetEl, NodeFilter.SHOW_TEXT, null);
-    let node;
-    while ((node = walk.nextNode())) {
-      if (node.nodeValue && (node.nodeValue.includes('$') || node.nodeValue.includes('\\'))) {
-        node.nodeValue = cleanTexToUnicode(node.nodeValue);
+  function renderMathString(raw, displayMode = false) {
+    if (!raw) return '';
+    return raw.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, (_m, disp, inl) => {
+      const tex = (disp || inl || '').trim();
+      const isDisp = Boolean(disp) || displayMode;
+      if (window.katex && typeof window.katex.renderToString === 'function') {
+        try { return window.katex.renderToString(tex, { displayMode: isDisp, throwOnError: false }); }
+        catch (_) {}
       }
-    }
+      return texToStackedHTML(tex);
+    });
   }
+
+  let lastTeleKey = '';
+  const engine = new window.Phys3DEngine(
+    els.threeContainer,
+    els.labelsLayer,
+    (chips) => {
+      const key = chips.map((c) => c[0] + ':' + c[1]).join('|');
+      if (key === lastTeleKey) return;
+      lastTeleKey = key;
+      els.telemetryGrid.innerHTML = chips.map(([k, v]) => `
+        <div class="tele-card">
+          <div class="tele-label">${k}</div>
+          <div class="tele-value">${v}</div>
+        </div>
+      `).join('');
+    },
+    (calcLines) => {
+      els.liveCalcBox.innerHTML = (calcLines || []).map(([expr, res]) => `
+        <div class="calc-line">
+          <span class="calc-expr">${renderMathString(expr)}</span>
+          <span class="calc-res">${res}</span>
+        </div>
+      `).join('');
+    }
+  );
+  engine.darkMode = document.documentElement.getAttribute('data-theme') === 'dark';
 
   function saveBookmarks() {
     try { localStorage.setItem('phys3d_bookmarks', JSON.stringify(Array.from(state.bookmarks))); } catch (_) {}
@@ -189,7 +242,7 @@
     });
     const hasFilter = state.cls !== 'ALL' || state.branch !== 'ALL' || state.chapter !== 'ALL' || state.query.trim() !== '' || state.onlyBookmarks;
     els.resetFiltersBtn.classList.toggle('hidden', !hasFilter);
-    els.resultCount.textContent = `Showing ${state.filtered.length} of ${DATA.length}`;
+    els.resultCount.textContent = `${state.filtered.length} of ${DATA.length} simulations`;
     renderSidebarList();
     updateNavButtons();
   }
@@ -197,7 +250,7 @@
   function renderSidebarList() {
     els.conceptList.innerHTML = '';
     if (!state.filtered.length) {
-      els.conceptList.innerHTML = '<div class="empty-state">No physics simulations match your filters.</div>';
+      els.conceptList.innerHTML = '<div class="empty-state">No simulations match your filters.</div>';
       return;
     }
     const groups = new Map();
@@ -216,13 +269,8 @@
         const btn = document.createElement('button');
         btn.className = 'concept-item' + (item.id === state.activeId ? ' active' : '');
         btn.dataset.id = item.id;
-        const cleanT = cleanTexToUnicode(item.title);
-        const cleanF = cleanTexToUnicode(item.formula || '');
         btn.innerHTML = `
-          <div class="item-main">
-            <div class="item-title">${cleanT}</div>
-            <div class="item-sub">${cleanF}</div>
-          </div>
+          <span class="item-title">${cleanTexToUnicode(item.title)}</span>
           <span class="tag-pill tag-${item.branch}">${item.branch}</span>
         `;
         btn.addEventListener('click', () => { selectSim(item.id, true, true); closeMobileSidebar(); });
@@ -244,17 +292,20 @@
       wrap.innerHTML = `
         <div class="slider-top">
           <label class="slider-label" for="sl-${c.key}">${c.label}</label>
-          <span class="slider-val" id="val-${c.key}">${c.val} ${c.unit || ''}</span>
+          <span class="slider-val" id="val-${c.key}">${c.val}${c.unit ? ' ' + c.unit : ''}</span>
         </div>
         <input id="sl-${c.key}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}" />
       `;
       const inp = wrap.querySelector('input');
       const valEl = wrap.querySelector('.slider-val');
-      inp.addEventListener('input', () => {
+      const onSliderChange = () => {
         const v = parseFloat(inp.value);
-        valEl.textContent = `${v} ${c.unit || ''}`;
+        valEl.textContent = `${v}${c.unit ? ' ' + c.unit : ''}`;
+        lastTeleKey = '';
         engine.updateParams({ [c.key]: v });
-      });
+      };
+      inp.addEventListener('input', onSliderChange);
+      inp.addEventListener('change', onSliderChange);
       els.slidersGrid.appendChild(wrap);
     });
     return params;
@@ -275,8 +326,8 @@
       <span class="tag-pill tag-${item.branch}">${item.branch}</span>
       <span class="tag-pill tag-cls">${item.chapter}</span>
     `;
-    els.conceptTitle.textContent = item.title;
-    els.conceptFormula.textContent = item.formula || '';
+    els.conceptTitle.innerHTML = renderMathString(item.title);
+    els.conceptFormula.innerHTML = renderMathString(item.formula || '');
     els.btnBookmark.classList.toggle('active', state.bookmarks.has(item.id));
 
     lastTeleKey = '';
@@ -284,17 +335,16 @@
     engine.loadSim(item, initParams);
 
     els.statsStrip.innerHTML = (item.stats || []).map(([k, v]) => `
-      <div class="stat-box"><div class="stat-label">${k}</div><div class="stat-val">${v}</div></div>
+      <div class="stat-box"><div class="stat-label">${k}</div><div class="stat-val">${renderMathString(v)}</div></div>
     `).join('');
-    els.conceptSummary.textContent = item.summary || '';
+    els.conceptSummary.innerHTML = renderMathString(item.summary || '');
     if (item.equation) {
       els.equationBlock.classList.remove('hidden');
-      els.rxnEq.textContent = item.equation;
+      els.rxnEq.innerHTML = renderMathString(item.equation, true);
     } else {
       els.equationBlock.classList.add('hidden');
     }
-    els.examNotes.innerHTML = (item.notes || []).map((n) => `<li>${n}</li>`).join('');
-    els.tagsBlock.innerHTML = (item.tags || []).slice(0, 8).map((t) => `<span class="kw-tag">#${t}</span>`).join('');
+    els.examNotes.innerHTML = (item.notes || []).map((n) => `<li>${renderMathString(n)}</li>`).join('');
 
     const rels = (item.related || []).map((rid) => DATA.find((x) => x.id === rid)).filter(Boolean);
     if (rels.length) {
@@ -303,7 +353,7 @@
       rels.forEach((r) => {
         const b = document.createElement('button');
         b.className = 'rel-chip';
-        b.textContent = r.title;
+        b.textContent = cleanTexToUnicode(r.title);
         b.addEventListener('click', () => selectSim(r.id, true, true));
         els.relatedChips.appendChild(b);
       });
@@ -311,9 +361,7 @@
       els.relatedBlock.classList.add('hidden');
     }
 
-    renderLatex(els.conceptTitle);
-    renderLatex(els.conceptFormula);
-    renderLatex(els.inspector);
+
     updateNavButtons();
   }
 
@@ -344,11 +392,8 @@
   els.constClose.addEventListener('click', () => els.constModal.classList.add('hidden'));
   els.constModal.addEventListener('click', (e) => { if (e.target === els.constModal) els.constModal.classList.add('hidden'); });
 
-  // Ko-fi & UPI Modal handlers (QR only revealed on button click)
-  const closeKofiModal = () => {
-    els.kofiModal.classList.add('hidden');
-    els.popupUpiQrBox.classList.add('hidden');
-  };
+  // Ko-fi & UPI Modal handlers
+  const closeKofiModal = () => { els.kofiModal.classList.add('hidden'); els.popupUpiQrBox.classList.add('hidden'); };
   els.kofiClose.addEventListener('click', closeKofiModal);
   els.kofiLater.addEventListener('click', closeKofiModal);
   els.kofiModal.addEventListener('click', (e) => { if (e.target === els.kofiModal) closeKofiModal(); });
@@ -373,7 +418,7 @@
     });
   });
 
-  // UI Event bindings
+  // UI Events
   els.menuToggle.addEventListener('click', () => {
     const open = els.sidebar.classList.toggle('open');
     els.backdrop.classList.toggle('hidden', !open);
@@ -390,14 +435,13 @@
     }
   });
 
-  function setBranch(b) {
-    state.branch = b;
-    document.querySelectorAll('[data-branch]').forEach((el) => el.classList.toggle('active', el.dataset.branch === b));
-    els.branchMobile.value = b;
-    populateChapters(); applyFilters();
-  }
-  document.querySelectorAll('[data-branch]').forEach((btn) => btn.addEventListener('click', () => setBranch(btn.dataset.branch)));
-  els.branchMobile.addEventListener('change', () => setBranch(els.branchMobile.value));
+  document.querySelectorAll('[data-branch]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.branch = btn.dataset.branch;
+      document.querySelectorAll('[data-branch]').forEach((el) => el.classList.toggle('active', el.dataset.branch === state.branch));
+      populateChapters(); applyFilters();
+    });
+  });
   document.querySelectorAll('[data-class]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.cls = btn.dataset.class;
@@ -411,7 +455,8 @@
     state.cls = 'ALL'; state.branch = 'ALL'; state.chapter = 'ALL'; state.query = ''; state.onlyBookmarks = false;
     els.searchInput.value = ''; els.searchClear.classList.add('hidden'); els.bookmarkFilterBtn.classList.remove('active');
     document.querySelectorAll('[data-class]').forEach((el) => el.classList.toggle('active', el.dataset.class === 'ALL'));
-    setBranch('ALL');
+    document.querySelectorAll('[data-branch]').forEach((el) => el.classList.toggle('active', el.dataset.branch === 'ALL'));
+    populateChapters(); applyFilters();
   });
 
   els.btnBookmark.addEventListener('click', () => {
@@ -441,11 +486,10 @@
     }
   });
 
-  // Viewport HUD
+  // Playback Dock
   els.btnPlay.addEventListener('click', () => {
     engine.playing = !engine.playing;
     els.btnPlay.textContent = engine.playing ? 'Pause' : 'Play';
-    els.btnPlay.classList.toggle('active', engine.playing);
   });
   const speeds = [0.25, 0.5, 1.0, 2.0];
   els.btnSpeed.addEventListener('click', () => {
@@ -453,15 +497,23 @@
     engine.timeScale = next;
     els.btnSpeed.textContent = `${next}×`;
   });
+  const btnBallCalc = document.getElementById('btn-ball-calc');
+  if (btnBallCalc) {
+    btnBallCalc.addEventListener('click', () => {
+      engine.showBallCallout = !engine.showBallCallout;
+      btnBallCalc.classList.toggle('active', engine.showBallCallout);
+      engine.rebuild(true, true);
+    });
+  }
   els.btnVectors.addEventListener('click', () => {
     engine.showVectors = !engine.showVectors;
     els.btnVectors.classList.toggle('active', engine.showVectors);
-    engine.rebuild(true);
+    engine.rebuild(true, true);
   });
   els.btnTrails.addEventListener('click', () => {
     engine.showTrails = !engine.showTrails;
     els.btnTrails.classList.toggle('active', engine.showTrails);
-    engine.rebuild(true);
+    engine.rebuild(true, true);
   });
   els.btnAutorotate.addEventListener('click', () => {
     engine.autoRotate = !engine.autoRotate;
@@ -490,6 +542,5 @@
   const hash = (window.location.hash || '').replace(/^#/, '');
   const start = DATA.find((x) => x.id === hash) || DATA[0];
   if (start) selectSim(start.id, false, false);
-  window.addEventListener('load', () => { renderLatex(els.conceptTitle);
-    renderLatex(els.conceptFormula); renderLatex(els.inspector); });
+
 })();
