@@ -7,7 +7,7 @@
   <meta name="description" content="Real-time 3D WebGL Physics Workbench for Class 11, Class 12 & JEE with live LaTeX equations, 3D in-scene ball telemetry callouts, interactive sliders, and exam notes." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -16,9 +16,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle simulations catalog">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
+      <button id="menu-toggle" class="sb-circle-btn" aria-label="Open sidebar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="13 9 16 12 13 15"/></svg><span class="sb-tooltip">Open sidebar</span></button>
       <a href="#home" id="brand-link" class="brand">
         <span class="brand-icon-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -58,6 +56,7 @@
     <!-- Left Catalog Rail -->
     <aside id="sidebar" class="sidebar" aria-label="Physics Simulation Index">
       <div class="sidebar-controls">
+        <div class="sidebar-head-row"><span class="sidebar-head-title">Physics Index</span><button id="sidebar-close-btn" class="sb-circle-btn" aria-label="Close sidebar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="9" y1="3" x2="9" y2="21"/></svg><span class="sb-tooltip">Close sidebar</span></button></div>
         <div class="segmented" id="class-filter" role="group" aria-label="Class">
           <button class="seg-btn active" data-class="ALL">All</button>
           <button class="seg-btn" data-class="11">Class 11</button>
@@ -87,7 +86,7 @@
 
     <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
-    <!-- Main Workbench -->
+    <!-- Main Studio Workbench (Zero-Scroll Desktop + Split-Screen Mobile) -->
     <main class="workspace">
       <div class="sim-header">
         <div class="sim-header-main">
@@ -102,7 +101,7 @@
         </div>
       </div>
 
-      <!-- Split 3D Studio Stage + Right Live Controls & LaTeX Solver -->
+      <!-- Split Obsidian 3D Stage + Right/Bottom Tabbed Studio Panel -->
       <section class="workbench-grid">
         <div class="viewport-wrap">
           <div id="three-container" class="three-container"></div>
@@ -124,91 +123,123 @@
             <button id="btn-reset-sim" class="dock-btn" title="Restart Simulation &amp; Camera">Reset</button>
           </div>
 
-          <div class="viewport-hint">Drag to orbit &middot; Scroll to zoom</div>
+          <div class="viewport-hint">Drag / Pinch &middot; 3D WebGL</div>
         </div>
 
-        <!-- Right Docked Studio Lab Panel -->
-        <aside class="lab-panel">
-          <div class="lab-section">
-            <div class="lab-section-head">
-              <span class="lab-kicker">Live Output Telemetry</span>
-              <span class="live-dot-wrap"><span class="live-dot"></span>Live</span>
-            </div>
-            <div id="telemetry-grid" class="telemetry-grid"></div>
+        <!-- Tabbed Studio Lab Panel (Sliders + Live Telemetry + Live LaTeX right beside/below 3D stage!) -->
+        <aside class="lab-panel" id="lab-panel">
+          <div class="panel-tabs" id="panel-tabs" role="tablist">
+            <button class="ptab-btn active" data-tab="lab" id="tab-btn-lab" role="tab">
+              <span>Lab Controls</span>
+              <span class="ptab-dot"></span>
+            </button>
+            <button class="ptab-btn" data-tab="info" id="tab-btn-info" role="tab">Theory</button>
+            <button class="ptab-btn" data-tab="exam" id="tab-btn-exam" role="tab">JEE Traps</button>
           </div>
 
-          <div class="lab-section">
-            <div class="lab-section-head">
-              <span class="lab-kicker">Interactive Controls</span>
-              <button id="btn-reset-params" class="text-btn">Reset Defaults</button>
+          <div class="panel-scroll" id="panel-scroll">
+            <!-- TAB 1: LIVE SLIDERS, TELEMETRY & LIVE LATEX CALCULATION -->
+            <div class="tab-pane active" id="pane-lab">
+              <div class="lab-section">
+                <div class="lab-section-head">
+                  <span class="lab-kicker">Interactive Controls</span>
+                  <button id="btn-reset-params" class="text-btn">Reset Defaults</button>
+                </div>
+                <div id="sliders-grid" class="sliders-stack"></div>
+              </div>
+
+              <div class="lab-section">
+                <div class="lab-section-head">
+                  <span class="lab-kicker">Live Output Telemetry</span>
+                  <span class="live-dot-wrap"><span class="live-dot"></span>LIVE</span>
+                </div>
+                <div id="telemetry-grid" class="telemetry-grid"></div>
+              </div>
+
+              <div class="lab-section">
+                <div class="lab-section-head">
+                  <span class="lab-kicker">Live LaTeX Calculation</span>
+                </div>
+                <div id="live-calc-box" class="live-calc-box"></div>
+              </div>
             </div>
-            <div id="sliders-grid" class="sliders-stack"></div>
+
+            <!-- TAB 2: THEORY, STATS & GOVERNING EQUATION -->
+            <div class="tab-pane" id="pane-info">
+              <div class="lab-section">
+                <div class="lab-section-head">
+                  <span class="lab-kicker">Key Formulas &amp; Facts</span>
+                </div>
+                <div class="stats-strip" id="stats-strip"></div>
+              </div>
+
+              <div id="equation-block" class="lab-section hidden">
+                <div class="lab-section-head">
+                  <span class="lab-kicker">Governing Equation</span>
+                </div>
+                <div class="eq-callout" id="rxn-eq"></div>
+              </div>
+
+              <div class="lab-section">
+                <div class="lab-section-head">
+                  <span class="lab-kicker">Concept &amp; Governing Physics</span>
+                </div>
+                <p id="concept-summary" class="prose"></p>
+              </div>
+            </div>
+
+            <!-- TAB 3: JEE TRAPS & RELATED SIMULATIONS -->
+            <div class="tab-pane" id="pane-exam">
+              <div class="lab-section">
+                <div class="lab-section-head">
+                  <span class="lab-kicker">JEE &amp; Board Exam Traps</span>
+                </div>
+                <ul id="exam-notes" class="notes-list"></ul>
+              </div>
+              <div id="related-block" class="lab-section hidden">
+                <div class="lab-section-head">
+                  <span class="lab-kicker">Related Simulations</span>
+                </div>
+                <div id="related-chips" class="related-chips"></div>
+              </div>
+            </div>
           </div>
 
-          <div class="lab-section">
-            <div class="lab-section-head">
-              <span class="lab-kicker">Live LaTeX Calculation</span>
-            </div>
-            <div id="live-calc-box" class="live-calc-box"></div>
+          <!-- Compact Panel Footer: Prev / Next Simulation Jump -->
+          <div class="panel-nav-bar">
+            <button id="prev-concept-btn" class="nav-jump-btn">&larr; Prev</button>
+            <span id="position-indicator" class="position-indicator"></span>
+            <button id="next-concept-btn" class="nav-jump-btn">Next &rarr;</button>
           </div>
         </aside>
       </section>
 
-      <!-- Editorial Reference Cards -->
-      <section class="inspector" id="inspector">
-        <div class="stats-strip" id="stats-strip"></div>
-
-        <div class="inspector-grid">
-          <article class="card">
-            <h2 class="card-heading">Concept &amp; Governing Physics</h2>
-            <p id="concept-summary" class="prose"></p>
-            <div id="equation-block" class="eq-callout hidden">
-              <div class="eq-callout-inner" id="rxn-eq"></div>
-            </div>
-          </article>
-
-          <article class="card">
-            <h2 class="card-heading">JEE &amp; Board Exam Traps</h2>
-            <ul id="exam-notes" class="notes-list"></ul>
-            <div id="related-block" class="related-block hidden">
-              <h3 class="sub-heading">Related Simulations</h3>
-              <div id="related-chips" class="related-chips"></div>
-            </div>
-          </article>
+      <!-- Compact Studio Footer -->
+      <footer class="site-footer">
+        <div class="footer-left">
+          <span class="made-by-wrap">Made by <a href="https://github.com/SBP359" target="_blank" rel="noopener noreferrer" class="sbp-logo-link" title="sbp359 on GitHub"><img src="assets/sbp359-logo-light.png" alt="SBP359" class="sbp-logo logo-for-light" /><img src="assets/sbp359-logo.png" alt="SBP359" class="sbp-logo logo-for-dark" /></a></span>
+          <span class="sep">&middot;</span>
+          <span class="desktop-only">Class 11, 12 &amp; JEE 3D Physics Workbench</span>
         </div>
-
-        <div class="nav-footer-row">
-          <button id="prev-concept-btn" class="nav-jump-btn">&larr; Previous</button>
-          <span id="position-indicator" class="position-indicator"></span>
-          <button id="next-concept-btn" class="nav-jump-btn">Next &rarr;</button>
+        <div class="footer-links">
+          <a href="https://github.com/SBP359" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="sep">&middot;</span>
+          <a href="https://ko-fi.com/sbp359" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+          <span class="kofi-widget-slot" id="kofi-widget-slot">
+            <script type="text/javascript" src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
+            <script type="text/javascript">
+              if (typeof kofiwidget2 !== 'undefined') {
+                kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'A0S22AIZ7L');
+                kofiwidget2.draw();
+              }
+            </script>
+          </span>
+          <button id="footer-gpay-btn" class="gpay-pill-btn" title="Support via UPI">
+            <img src="assets/gpay-icon.png" alt="GPay" class="gpay-btn-icon" />
+            <span>Support via UPI</span>
+          </button>
         </div>
-
-        <footer class="site-footer">
-          <div class="footer-left">
-            <span class="made-by-wrap">Made by <a href="https://github.com/SBP359" target="_blank" rel="noopener noreferrer" class="sbp-logo-link" title="sbp359 on GitHub"><img src="assets/sbp359-logo-light.png" alt="SBP359" class="sbp-logo logo-for-light" /><img src="assets/sbp359-logo.png" alt="SBP359" class="sbp-logo logo-for-dark" /></a></span>
-            <span class="sep">&middot;</span>
-            <span>Class 11, 12 &amp; JEE 3D Physics Workbench</span>
-          </div>
-          <div class="footer-links">
-            <a href="https://github.com/SBP359" target="_blank" rel="noopener noreferrer">GitHub: SBP359</a>
-            <span class="sep">&middot;</span>
-            <a href="https://ko-fi.com/sbp359" target="_blank" rel="noopener noreferrer">Ko-fi: sbp359</a>
-            <span class="kofi-widget-slot" id="kofi-widget-slot">
-              <script type="text/javascript" src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
-              <script type="text/javascript">
-                if (typeof kofiwidget2 !== 'undefined') {
-                  kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'A0S22AIZ7L');
-                  kofiwidget2.draw();
-                }
-              </script>
-            </span>
-            <button id="footer-gpay-btn" class="gpay-pill-btn" title="Support via UPI">
-              <img src="assets/gpay-icon.png" alt="GPay" class="gpay-btn-icon" />
-              <span>Support via UPI</span>
-            </button>
-          </div>
-        </footer>
-      </section>
+      </footer>
     </main>
   </div>
 

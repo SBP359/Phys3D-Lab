@@ -311,6 +311,23 @@
     return params;
   }
 
+
+  function setPanelTab(tabName) {
+    document.querySelectorAll('#panel-tabs .ptab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    ['lab', 'info', 'exam'].forEach((t) => {
+      const pane = document.getElementById('pane-' + t);
+      if (pane) pane.classList.toggle('active', t === tabName);
+    });
+    const sc = document.getElementById('panel-scroll');
+    if (sc) sc.scrollTop = 0;
+  }
+
+  document.querySelectorAll('#panel-tabs .ptab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setPanelTab(btn.dataset.tab));
+  });
+
   function selectSim(id, pushHash = false, countView = false) {
     const item = DATA.find((x) => x.id === id) || DATA[0];
     if (!item) return;
@@ -419,10 +436,29 @@
   });
 
   // UI Events
+  
+  const sbCloseBtn = document.getElementById('sidebar-close-btn');
+  if (sbCloseBtn) {
+    sbCloseBtn.addEventListener('click', () => {
+      if (window.innerWidth > 1060) {
+        document.body.classList.add('sidebar-collapsed');
+        try { localStorage.setItem('phys3d_sidebar_collapsed', '1'); } catch (_) {}
+      } else {
+        closeMobileSidebar();
+      }
+    });
+  }
+
   els.menuToggle.addEventListener('click', () => {
-    const open = els.sidebar.classList.toggle('open');
-    els.backdrop.classList.toggle('hidden', !open);
+    if (window.innerWidth > 1060) {
+      document.body.classList.remove('sidebar-collapsed');
+      try { localStorage.setItem('phys3d_sidebar_collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0'); } catch (_) {}
+    } else {
+      const open = els.sidebar.classList.toggle('open');
+      els.backdrop.classList.toggle('hidden', !open);
+    }
   });
+  try { if (window.innerWidth > 1060 && localStorage.getItem('phys3d_sidebar_collapsed') === '1') document.body.classList.add('sidebar-collapsed'); } catch (_) {}
   els.backdrop.addEventListener('click', closeMobileSidebar);
   els.searchInput.addEventListener('input', () => { state.query = els.searchInput.value; els.searchClear.classList.toggle('hidden', !state.query); applyFilters(); });
   els.searchClear.addEventListener('click', () => { els.searchInput.value = ''; state.query = ''; els.searchClear.classList.add('hidden'); applyFilters(); els.searchInput.focus(); });
